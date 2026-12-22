@@ -32,13 +32,19 @@ theme_preset: dashboard
 
 goals:
   all:
-    yearly: 2000
-    monthly: 150
-    weekly: 35
+    yearly: 4000
+    monthly: 350
+    weekly: 80
     unit: distance
 
   Run:
     yearly: 2000
     monthly: 150
     weekly: 35
+    unit: distance
+
+  Ride:
+    yearly: 3000
+    monthly: 250
+    weekly: 60
     unit: distance

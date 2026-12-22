@@ -33,8 +33,13 @@ function dayColor(acts: Activity[], dark: boolean): string {
       domType = acts[i].type;
     }
   }
-  if (!dark) return domType === 'Run' ? '#2f739b' : '#5c7c8d';
+  if (!dark) {
+    if (domType === 'Run') return '#2f739b';
+    if (domType === 'Ride') return '#2563eb';
+    return '#5c7c8d';
+  }
   if (domType === 'Run') return '#f97316';
+  if (domType === 'Ride') return '#3b82f6';
   return 'var(--color-text)';
 }
 
@@ -259,7 +264,12 @@ export const StatsCards = memo(function StatsCards({
   }, [activities, allActivities, year, filter, goal.unit, now]);
 
   const formatHours = (secs: number) => `${(secs / 3600).toFixed(1)}h`;
-  const unit = filter === 'Run' ? t('runs') : t('activities');
+  const unit =
+    filter === 'Run'
+      ? t('runs')
+      : filter === 'Ride'
+        ? t('rides')
+        : t('activities');
   const weekLabels =
     locale === 'zh'
       ? ['一', '二', '三', '四', '五', '六', '日']

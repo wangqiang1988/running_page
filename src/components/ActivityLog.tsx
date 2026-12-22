@@ -27,6 +27,7 @@ const TYPE_ICONS: Record<string, string> = {
   Workout: '🏋️',
   Ride: '🚴',
   Hike: '🥾',
+  Swim: '🏊',
 };
 
 const TYPE_LABELS: Record<string, { zh: string; en: string }> = {
@@ -35,6 +36,7 @@ const TYPE_LABELS: Record<string, { zh: string; en: string }> = {
   Workout: { zh: '训练', en: 'Workout' },
   Ride: { zh: '骑行', en: 'Ride' },
   Hike: { zh: '徒步', en: 'Hike' },
+  Swim: { zh: '游泳', en: 'Swim' },
 };
 
 const MIN_DISTANCE_METERS: Record<DistanceFilter, number> = {
@@ -238,7 +240,11 @@ export const ActivityLog = memo(function ActivityLog({
                     {formatDuration(getActivityMovingSeconds(a))}
                   </td>
                   <td className="py-3 text-[var(--color-muted)]">
-                    {formatPace(a.average_speed)}
+                    {a.type === 'Ride'
+                      ? a.average_speed > 0
+                        ? `${(a.average_speed * 3.6).toFixed(1)} km/h`
+                        : '-'
+                      : formatPace(a.average_speed)}
                   </td>
                   <td className="py-3 text-[var(--color-muted)]">
                     {a.average_heartrate

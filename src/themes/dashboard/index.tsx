@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { Activity } from '@/types';
+import type { Activity, SportFilter } from '@/types';
 import {
   useFilteredActivities,
   getAvailableYears,
@@ -48,12 +48,27 @@ const pageFromPath = (): Page => {
 
 const EMPTY_ACTIVITIES: Activity[] = [];
 
+const SPORT_LABELS: Record<string, { zh: string; en: string }> = {
+  Run: { zh: '跑步', en: 'Run' },
+  Ride: { zh: '骑行', en: 'Ride' },
+  Walk: { zh: '步行', en: 'Walk' },
+  Hike: { zh: '徒步', en: 'Hike' },
+  Swim: { zh: '游泳', en: 'Swim' },
+  Workout: { zh: '训练', en: 'Workout' },
+  WeightTraining: { zh: '力量训练', en: 'Weight Training' },
+  Elliptical: { zh: '椭圆机', en: 'Elliptical' },
+};
+
+function sportLabel(type: string, zh: boolean): string {
+  return SPORT_LABELS[type]?.[zh ? 'zh' : 'en'] ?? type;
+}
+
 function Dashboard() {
   const routeSectionRef = useRef<HTMLDivElement>(null);
   const activities = getActivityData() as Activity[];
   const { dark, toggle } = useTheme();
-  const { t } = useLocale();
-  const [filter] = useState('all' as const);
+  const { t, locale } = useLocale();
+  const [filter, setFilter] = useState<SportFilter>('all');
   const [year, setYear] = useState<number | null>(null);
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(
     null
@@ -88,13 +103,30 @@ function Dashboard() {
     setSelectedProvince(null);
   }, []);
 
+  const handleSetFilter = useCallback((value: SportFilter) => {
+    setFilter(value);
+    setSelectedActivity(null);
+    setSelectedProvince(null);
+  }, []);
+
   const handleClearSelection = useCallback(() => {
     setSelectedActivity(null);
   }, []);
 
   const [currentYear] = useState(() => new Date().getFullYear());
   const years = useMemo(() => getAvailableYears(activities), [activities]);
+  const sports = useMemo(
+    () => getActivityIndex(activities).sortedTypes,
+    [activities]
+  );
   const filtered = useFilteredActivities(activities, filter, year);
+  const typeFiltered = useMemo(
+    () =>
+      filter === 'all'
+        ? activities
+        : (getActivityIndex(activities).byType.get(filter) ?? EMPTY_ACTIVITIES),
+    [activities, filter]
+  );
   const heatmapYear = year ?? years[0] ?? currentYear;
 
   const provinceFiltered = useMemo(() => {
@@ -182,6 +214,28 @@ function Dashboard() {
           />
         ) : (
           <main className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 sm:py-6">
+            <div className="mb-4 flex items-center justify-end">
+              <label className="flex items-center gap-2 text-xs text-[var(--color-muted)]">
+                {locale === 'zh' ? '运动类型' : 'Sport'}
+                <select
+                  aria-label={locale === 'zh' ? '运动类型' : 'Sport'}
+                  value={filter}
+                  onChange={(e) =>
+                    handleSetFilter(e.target.value as SportFilter)
+                  }
+                  className="rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-sm text-[var(--color-text)]"
+                >
+                  <option value="all">
+                    {locale === 'zh' ? '全部运动' : 'All sports'}
+                  </option>
+                  {sports.map((sport) => (
+                    <option key={sport} value={sport}>
+                      {sportLabel(sport, locale === 'zh')}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_380px]">
               {/* Left column */}
               <div className="min-w-0 space-y-6 overflow-hidden">
@@ -193,7 +247,7 @@ function Dashboard() {
                   onSelectActivity={selectActivity}
                 />
                 <ContributionHeatmap
-                  activities={activities}
+                  activities={typeFiltered}
                   year={heatmapYear}
                   filter={filter}
                   onSelectActivity={selectActivity}

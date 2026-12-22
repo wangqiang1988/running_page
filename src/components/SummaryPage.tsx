@@ -25,7 +25,10 @@ const SPORT_LABELS: Record<string, { zh: string; en: string }> = {
   Workout: { zh: '训练', en: 'Workout' },
   Ride: { zh: '骑行', en: 'Ride' },
   Hike: { zh: '徒步', en: 'Hike' },
+  Swim: { zh: '游泳', en: 'Swim' },
 };
+
+const formatSpeed = (speedMs: number) => `${(speedMs * 3.6).toFixed(1)} km/h`;
 
 function sportLabel(type: string, zh: boolean): string {
   return SPORT_LABELS[type]?.[zh ? 'zh' : 'en'] ?? type;
@@ -54,6 +57,8 @@ const SummaryCard = memo(function SummaryCard({
     [chart]
   );
 
+  const isRide =
+    activities.length > 0 && activities.every((a) => a.type === 'Ride');
   const metrics = [
     [zh ? '活动次数' : 'Activities', String(stats.count)],
     [
@@ -61,8 +66,18 @@ const SummaryCard = memo(function SummaryCard({
       `${Math.floor(stats.seconds / 3600)}h ${Math.floor((stats.seconds % 3600) / 60)}m`,
     ],
     [
-      zh ? '平均配速' : 'Average pace',
-      stats.speed > 0 ? `${formatPace(stats.speed)} /km` : '—',
+      isRide
+        ? zh
+          ? '平均速度'
+          : 'Average speed'
+        : zh
+          ? '平均配速'
+          : 'Average pace',
+      stats.speed > 0
+        ? isRide
+          ? formatSpeed(stats.speed)
+          : `${formatPace(stats.speed)} /km`
+        : '—',
     ],
     [
       zh ? '平均心率' : 'Average heart rate',
@@ -73,8 +88,18 @@ const SummaryCard = memo(function SummaryCard({
       `${number(stats.maxDistance / 1000)} km`,
     ],
     [
-      zh ? '最快配速' : 'Fastest pace',
-      stats.maxSpeed > 0 ? `${formatPace(stats.maxSpeed)} /km` : '—',
+      isRide
+        ? zh
+          ? '最快速度'
+          : 'Fastest speed'
+        : zh
+          ? '最快配速'
+          : 'Fastest pace',
+      stats.maxSpeed > 0
+        ? isRide
+          ? formatSpeed(stats.maxSpeed)
+          : `${formatPace(stats.maxSpeed)} /km`
+        : '—',
     ],
     [
       zh ? '平均距离' : 'Average distance',

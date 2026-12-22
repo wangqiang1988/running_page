@@ -37,9 +37,9 @@ env:
   # please change to your own config.
   RUN_TYPE: strava
   ATHLETE: willwang
-  TITLE: willwang Running
+  TITLE: willwang Running & Cycling
   MIN_GRID_DISTANCE: 1 # change min distance here
-  TITLE_GRID: Over 5km Runs # also here
+  TITLE_GRID: Over 5km Activities # also here
 
   # IGNORE_BEFORE_SAVING: True # if you want to ignore some data before saving, set this to True
   IGNORE_START_END_RANGE: 10 # Unit meter
@@ -160,7 +160,7 @@ jobs:
       - name: Run sync Strava script
         if: env.RUN_TYPE == 'strava'
         run: |
-          python run_page/strava_sync.py --only-run ${{ secrets.STRAVA_CLIENT_ID }} ${{ secrets.STRAVA_CLIENT_SECRET }} ${{ secrets.STRAVA_CLIENT_REFRESH_TOKEN }}
+          python run_page/strava_sync.py ${{ secrets.STRAVA_CLIENT_ID }} ${{ secrets.STRAVA_CLIENT_SECRET }} ${{ secrets.STRAVA_CLIENT_REFRESH_TOKEN }}
         # If you only want to sync 'type running' add args --only-run, default script is to sync all data (rides and runs).
 
       # Strava web sync: uses the strava_remember_token JWT (web endpoints) instead of the

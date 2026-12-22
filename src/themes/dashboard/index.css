@@ -31,6 +31,10 @@
   --color-accent: #f97316;
   --color-on-accent: #171717;
 }
+[data-filter='Ride'] {
+  --color-accent: #3b82f6;
+  --color-on-accent: #ffffff;
+}
 
 body {
   background-color: var(--color-bg);

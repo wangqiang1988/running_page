@@ -101,6 +101,7 @@ const LIGHT_TYPE_PALETTES: Record<string, string[]> = {
 const TYPE_LABELS: Record<string, { zh: string; en: string }> = {
   Run: { zh: '跑步', en: 'Run' },
   Ride: { zh: '骑行', en: 'Ride' },
+  Swim: { zh: '游泳', en: 'Swim' },
   Hike: { zh: '徒步', en: 'Hike' },
   Training: { zh: '训练', en: 'Training' },
   WeightTraining: { zh: '力量训练', en: 'Weight Training' },
@@ -446,7 +447,11 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
       ? locale === 'zh'
         ? '跑步热力图'
         : 'Run Heatmap'
-      : t('heatmapTitle');
+      : filter === 'Ride'
+        ? locale === 'zh'
+          ? '骑行热力图'
+          : 'Ride Heatmap'
+        : t('heatmapTitle');
 
   const handleSelectYear = (yr: number | 'all') => {
     setExportUrl('');
