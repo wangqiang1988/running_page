@@ -13,6 +13,7 @@ Endpoints used (both verified working with a JWT session cookie):
 Usage:
     python run_page/strava_web_sync.py <jwt> [--days 60] [--only-run]
     # jwt = value of the strava_remember_token cookie (from the browser)
+    # or a logged-in browser's _strava4_session cookie value
 """
 
 import argparse
@@ -161,8 +162,34 @@ def _fetch_streams(client, aid):
     return resp.json()
 
 
+def _make_web_client(token):
+    """Create a web client from either a remember-token JWT or a session cookie."""
+    token = token.strip()
+    if token.startswith("eyJ") and token.count(".") == 2:
+        return WebClient(jwt=token)
+
+    # Accept the browser's `_strava4_session` cookie as a fallback for accounts
+    # logged in through Apple/Google/OTP where `strava_remember_token` is absent.
+    client = WebClient.__new__(WebClient)
+    client._csrf = None
+    client._session = requests.Session()
+    client._session.headers.update(
+        {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+        }
+    )
+    client._session.cookies.set(
+        "_strava4_session", token, domain=".strava.com", secure=True
+    )
+    return client
+
+
 def run_strava_web_sync(jwt, days=7, only_run=False):
-    client = WebClient(jwt=jwt)
+    client = _make_web_client(jwt)
     print("Web login ok")
 
     session = init_db(SQL_FILE)

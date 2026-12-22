@@ -35,7 +35,7 @@ concurrency:
 
 env:
   # please change to your own config.
-  RUN_TYPE: strava
+  RUN_TYPE: strava_web
   ATHLETE: willwang
   TITLE: willwang Running & Cycling
   MIN_GRID_DISTANCE: 1 # change min distance here
@@ -167,10 +167,17 @@ jobs:
 
       # Strava web sync: uses the strava_remember_token JWT (web endpoints) instead of the
       # OAuth2 API, for when the API application is inactive. --days controls lookback.
+      # Also accepts a logged-in browser _strava4_session cookie via STRAVA_SESSION.
       - name: Run sync Strava web script
         if: env.RUN_TYPE == 'strava_web'
+        continue-on-error: true
+        env:
+          STRAVA_JWT: ${{ secrets.STRAVA_JWT }}
+          STRAVA_SESSION: ${{ secrets.STRAVA_SESSION }}
         run: |
-          python run_page/strava_web_sync.py "${{ secrets.STRAVA_JWT }}" --days "${{ vars.STRAVA_WEB_DAYS || '7' }}"
+          token="$STRAVA_JWT"
+          if [ -z "$token" ]; then token="$STRAVA_SESSION"; fi
+          python run_page/strava_web_sync.py "$token" --days "${{ vars.STRAVA_WEB_DAYS || '7' }}"
 
       - name: Install Google Drive dependency
         if: env.RUN_TYPE == 'health_auto_export'
