@@ -68,7 +68,9 @@ function Dashboard() {
   const activities = getActivityData() as Activity[];
   const { dark, toggle } = useTheme();
   const { t, locale } = useLocale();
-  const [filter, setFilter] = useState<SportFilter>('all');
+  const [filter, setFilter] = useState<SportFilter>(() =>
+    activities.some((a) => a.type === 'Ride') ? 'Ride' : 'all'
+  );
   const [year, setYear] = useState<number | null>(null);
   const [selectedActivity, setSelectedActivity] = useState<Activity | null>(
     null
@@ -281,12 +283,14 @@ function Dashboard() {
                     onClearSelection={handleClearSelection}
                   />
                 </div>
-                <PersonalBest
-                  activities={activities}
-                  onSelectActivity={selectActivity}
-                />
+                {(filter === 'all' || filter === 'Run') && (
+                  <PersonalBest
+                    activities={activities}
+                    onSelectActivity={selectActivity}
+                  />
+                )}
                 <CalendarWidget
-                  key={year ?? 'all'}
+                  key={`${year ?? 'all'}-${filter}`}
                   selectedActivity={selectedActivity}
                   activities={filtered}
                   onSelectActivity={selectActivity}

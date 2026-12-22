@@ -193,7 +193,9 @@ export function SummaryPage({
   const { locale, t } = useLocale();
   const zh = locale === 'zh';
   const [period, setPeriod] = useState<SummaryPeriod>('month');
-  const [sport, setSport] = useState('all');
+  const [sport, setSport] = useState(() =>
+    activities.some((a) => a.type === 'Ride') ? 'Ride' : 'all'
+  );
   const [year, setYear] = useState('all');
   const [limit, setLimit] = useState(12);
 

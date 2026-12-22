@@ -639,14 +639,32 @@ export function getActivityIndex(activities: Activity[]): ActivityIndex {
     latest,
   });
   for (const tp of availableTypes) {
+    const list = byType.get(tp) ?? [];
+    const typeCountries = new Set<string>();
+    const typeProvinces = new Set<string>();
+    const typeYears = new Set<number>();
+    let typeLatest: Activity | null = null;
+    for (const a of list) {
+      const loc = a.location_country;
+      if (loc && loc !== 'None') {
+        const c = extractCountry(loc);
+        if (c) typeCountries.add(c);
+        const p = extractProvince(loc);
+        if (p) typeProvinces.add(p);
+      }
+      typeYears.add(parseYear(a.start_date_local));
+      if (!typeLatest || a.start_date_local > typeLatest.start_date_local) {
+        typeLatest = a;
+      }
+    }
     profileByFilter.set(tp, {
       totalDistance: distByType.get(tp) ?? 0,
       totalCount: countByType.get(tp) ?? 0,
       totalSeconds: secsByType.get(tp) ?? 0,
-      yearsActive,
-      countryCount: countries.size,
-      provinceCount: provinceCounts.size,
-      latest,
+      yearsActive: typeYears.size,
+      countryCount: typeCountries.size,
+      provinceCount: typeProvinces.size,
+      latest: typeLatest ?? latest,
     });
   }
 
